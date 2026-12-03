@@ -1,0 +1,63 @@
+server:
+  port: 9000
+  shutdown: graceful
+spring:
+  application:
+    name: edge-service
+  lifecycle:
+    timeout-per-shutdown-phase: 15s
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  session:
+    timeout: 10m
+    redis:
+      namespace: seedkeepers:edge
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: edge-service
+            client-secret: seedkeepers-dev-only-7e27a9b4c0
+            authorization-grant-type: authorization_code
+            scope: openid
+        provider:
+          keycloak:
+            issuer-uri: http://keycloak:8080/realms/Seedkeepers
+  cloud:
+    gateway:
+      server:
+        webflux:
+          default-filters:
+            - SaveSession
+            - TokenRelay
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter:
+                  replenishRate: 10
+                  burstCapacity: 20
+                  requestedTokens: 1
+          routes:
+            - id: catalog-route
+              uri: ${CATALOG_SERVICE_URL:http://localhost:9001}
+              predicates: [ "Path=/catalog/**" ]
+              filters: [ StripPrefix=1 ]
+            - id: transaction-route
+              uri: ${TRANSACTION_SERVICE_URL:http://localhost:9002}
+              predicates: [ "Path=/transaction/**" ]
+              filters: [ StripPrefix=1 ]
+            - id: germination-route
+              uri: ${GERMINATION_SERVICE_URL:http://localhost:9003}
+              predicates: [ "Path=/germination/**" ]
+              filters: [ StripPrefix=1 ]
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
