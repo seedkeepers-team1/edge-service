@@ -42,15 +42,15 @@ spring:
           routes:
             - id: catalog-route
               uri: ${CATALOG_SERVICE_URL:http://localhost:9001}
-              predicates: [ "Path=/catalog/**" ]
+              predicates: [ "Path=/catalog/lots,/catalog/whoami" ]
               filters: [ StripPrefix=1 ]
             - id: transaction-route
               uri: ${TRANSACTION_SERVICE_URL:http://localhost:9002}
-              predicates: [ "Path=/transaction/**" ]
+              predicates: [ "Path=/transaction/orders,/transaction/orders/{orderId},/transaction/whoami" ]
               filters: [ StripPrefix=1 ]
             - id: germination-route
               uri: ${GERMINATION_SERVICE_URL:http://localhost:9003}
-              predicates: [ "Path=/germination/**" ]
+              predicates: [ "Path=/germination/whoami" ]
               filters: [ StripPrefix=1 ]
 management:
   endpoints:
